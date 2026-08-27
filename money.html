@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+<title>Bear Saving Life</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@300;400;500;600&family=Noto+Serif+TC:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+}
+
+html{
+  scroll-behavior:smooth;
+}
+
+body{
+  font-family:'Inter','Noto Serif TC',sans-serif;
+  background:
+  radial-gradient(circle at top right,#efe7dc 0%,transparent 35%),
+  linear-gradient(180deg,#f8f5f1 0%,#f2ede7 100%);
+  color:#2d2d2d;
+  overflow-x:hidden;
+  line-height:1.75;
+}
+
+a{
+  text-decoration:none;
+  color:inherit;
+}
+
+.container{
+  width:min(1120px,92%);
+  margin:auto;
+}
+
+/* NAV */
+
+header{
+  position:sticky;
+  top:0;
+  z-index:999;
+  backdrop-filter:blur(12px);
+  background:rgba(248,245,241,.84);
+  border-bottom:1px solid rgba(0,0,0,.05);
+}
+
+.nav{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:18px 0;
+}
+
+.logo{
+  font-size:17px;
+  letter-spacing:1px;
+  font-weight:500;
+}
+
+.menu{
+  display:flex;
+  gap:22px;
+  font-size:12px;
+  color:#767676;
+}
+
+.menu a:hover{
+  opacity:.55;
+}
+
+/* HERO */
+
+.hero{
+  padding:80px 0 56px;
+}
+
+.hero small{
+  letter-spacing:4px;
+  color:#af9b88;
+  font-size:11px;
+}
+
+.hero h1{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(52px,7vw,82px);
+  line-height:0.95;
+  font-weight:500;
+  margin:18px 0 18px;
+  letter-spacing:-1px;
+}
+
+.hero p{
+  color:#756f69;
+  font-size:17px;
+  margin-bottom:28px;
+}
+
+.hero-buttons{
+  display:flex;
+  gap:14px;
+  flex-wrap:wrap;
+}
+
+.btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  padding:13px 22px;
+  border-radius:999px;
+  font-size:13px;
+  transition:.3s ease;
+}
+
+.btn-primary{
+  background:#262626;
+  color:white;
+}
+
+.btn-primary:hover{
+  transform:translateY(-2px);
+}
+
+.btn-secondary{
+  background:white;
+  border:1px solid rgba(0,0,0,.06);
+}
+
+.btn-secondary:hover{
+  background:#efe7de;
+}
+
+.hero-bottom{
+  margin-top:46px;
+  display:flex;
+  align-items:center;
+  gap:20px;
+}
+
+.hero-line{
+  flex:1;
+  height:1px;
+  background:rgba(0,0,0,.08);
+}
+
+.hero-note{
+  font-size:11px;
+  letter-spacing:2px;
+  color:#9b9288;
+  white-space:nowrap;
+}
+
+/* SECTION */
+
+section{
+  padding:70px 0;
+}
+
+.section-label{
+  font-size:11px;
+  letter-spacing:4px;
+  color:#ab9783;
+  margin-bottom:12px;
+}
+
+.section-title{
+  font-family:'Cormorant Garamond','Noto Serif TC',serif;
+  font-size:50px;
+  line-height:1.02;
+  margin-bottom:16px;
+  font-weight:500;
+  letter-spacing:-1px;
+}
+
+.section-desc{
+  max-width:620px;
+  color:#706d69;
+  font-size:15px;
+}
+
+/* STATS */
+
+.stats-grid{
+  margin-top:34px;
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+  gap:18px;
+}
+
+.stat-card{
+  background:rgba(255,255,255,.72);
+  backdrop-filter:blur(10px);
+  border-radius:28px;
+  padding:30px;
+  border:1px solid rgba(255,255,255,.7);
+  transition:.35s ease;
+}
+
+.stat-card:hover{
+  transform:translateY(-4px);
+  box-shadow:0 18px 40px rgba(0,0,0,.06);
+}
+
+.stat-card span{
+  font-family:'Cormorant Garamond',serif;
+  font-size:58px;
+  display:block;
+  margin-bottom:8px;
+}
+
+.stat-card p{
+  color:#6d6d6d;
+  font-size:14px;
+}
+
+/* SCENARIOS */
+
+.scenario-grid{
+  margin-top:36px;
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(270px,1fr));
+  gap:18px;
+}
+
+.scenario-card{
+  background:rgba(255,255,255,.76);
+  backdrop-filter:blur(10px);
+  border-radius:30px;
+  padding:32px;
+  border:1px solid rgba(255,255,255,.7);
+  transition:.35s ease;
+  position:relative;
+  overflow:hidden;
+}
+
+.scenario-card:hover{
+  transform:translateY(-4px);
+  box-shadow:0 20px 45px rgba(0,0,0,.06);
+}
+
+.scenario-card::before{
+  content:'';
+  width:180px;
+  height:180px;
+  background:radial-gradient(circle,#f5ece2 0%,transparent 70%);
+  position:absolute;
+  top:-70px;
+  right:-70px;
+}
+
+.scenario-card h3{
+  position:relative;
+  z-index:2;
+  font-family:'Cormorant Garamond','Noto Serif TC',serif;
+  font-size:30px;
+  line-height:1;
+  margin-bottom:14px;
+  font-weight:500;
+}
+
+.scenario-card .intro{
+  position:relative;
+  z-index:2;
+  color:#716f6b;
+  margin-bottom:22px;
+  font-size:14px;
+}
+
+.mini-block{
+  position:relative;
+  z-index:2;
+  margin-bottom:18px;
+}
+
+.mini-block h4{
+  font-size:11px;
+  letter-spacing:3px;
+  color:#ad9986;
+  margin-bottom:10px;
+}
+
+.mini-block ul{
+  padding-left:16px;
+}
+
+.mini-block li{
+  font-size:13px;
+  color:#4f4f4f;
+  margin-bottom:4px;
+}
+
+.tool-links{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  margin-top:20px;
+}
+
+.tool-links a{
+  background:#f5eee7;
+  padding:9px 14px;
+  border-radius:999px;
+  font-size:12px;
+  transition:.3s;
+}
+
+.tool-links a:hover{
+  background:#eadfd2;
+}
+
+/* INVESTMENT */
+
+.investment-section{
+  padding-top:72px;
+}
+
+.investment-hero{
+  margin-top:34px;
+  display:grid;
+  grid-template-columns:1.15fr .85fr;
+  gap:18px;
+  align-items:stretch;
+}
+
+.investment-card,
+.chart-card,
+.concept-card,
+.note-card{
+  background:rgba(255,255,255,.82);
+  border-radius:30px;
+  padding:32px;
+  border:1px solid rgba(255,255,255,.72);
+  box-shadow:0 16px 40px rgba(0,0,0,.035);
+}
+
+.investment-card h3,
+.chart-card h3,
+.concept-card h3,
+.note-card h3{
+  font-family:'Cormorant Garamond','Noto Serif TC',serif;
+  font-size:34px;
+  line-height:1.05;
+  margin-bottom:14px;
+  font-weight:500;
+}
+
+.investment-card p,
+.chart-card p,
+.concept-card p,
+.note-card p{
+  color:#666;
+  margin-bottom:12px;
+  font-size:14px;
+}
+
+.investment-list{
+  margin-top:18px;
+  display:grid;
+  gap:10px;
+}
+
+.investment-list div{
+  display:flex;
+  justify-content:space-between;
+  gap:16px;
+  padding:12px 0;
+  border-bottom:1px solid rgba(0,0,0,.06);
+  font-size:13px;
+}
+
+.investment-list b{
+  font-weight:500;
+}
+
+.investment-list span{
+  color:#777;
+  text-align:right;
+}
+
+.table-wrap{
+  overflow-x:auto;
+}
+
+table{
+  width:100%;
+  border-collapse:collapse;
+  margin-top:18px;
+  min-width:430px;
+}
+
+th{
+  text-align:left;
+  padding:0 16px 12px 0;
+  border-bottom:1px solid rgba(0,0,0,.06);
+  font-size:12px;
+  color:#8d7966;
+  white-space:nowrap;
+}
+
+td{
+  padding:13px 16px 13px 0;
+  border-bottom:1px solid rgba(0,0,0,.05);
+  font-size:13px;
+  white-space:nowrap;
+}
+
+.chart-card{
+  margin-top:18px;
+}
+
+.bar-chart{
+  margin-top:24px;
+  display:grid;
+  gap:18px;
+}
+
+.bar-row{
+  display:grid;
+  grid-template-columns:86px 1fr 74px;
+  align-items:center;
+  gap:12px;
+  font-size:13px;
+}
+
+.bar-label{
+  color:#555;
+}
+
+.bar-track{
+  height:12px;
+  background:#eee7df;
+  border-radius:999px;
+  overflow:hidden;
+}
+
+.bar-fill{
+  height:100%;
+  border-radius:999px;
+  background:linear-gradient(90deg,#cdb9a4,#8e7257);
+}
+
+.bar-value{
+  text-align:right;
+  color:#6d6258;
+  font-variant-numeric:tabular-nums;
+}
+
+.investment-grid{
+  margin-top:18px;
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:18px;
+}
+
+.concept-card ul,
+.note-card ul{
+  padding-left:18px;
+  margin-top:12px;
+}
+
+.concept-card li,
+.note-card li{
+  color:#555;
+  font-size:13px;
+  margin-bottom:7px;
+}
+
+.note-card{
+  margin-top:18px;
+  background:#f7f0e8;
+}
+
+.cta-strip{
+  margin-top:18px;
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  background:#292725;
+  color:#fff;
+  padding:24px 28px;
+  border-radius:28px;
+}
+
+.cta-strip p{
+  color:#e8e1da;
+  font-size:14px;
+}
+
+.cta-strip .btn{
+  background:#fff;
+  color:#292725;
+}
+
+/* METHOD */
+
+.method-grid{
+  margin-top:38px;
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:18px;
+}
+
+.method-card{
+  background:white;
+  border-radius:28px;
+  padding:30px;
+  border:1px solid rgba(0,0,0,.04);
+}
+
+.method-card span{
+  font-family:'Cormorant Garamond',serif;
+  font-size:50px;
+  color:#d3c3b4;
+  display:block;
+  margin-bottom:6px;
+}
+
+.method-card h3{
+  margin-bottom:8px;
+  font-size:18px;
+  font-weight:500;
+}
+
+.method-card p{
+  color:#6d6d6d;
+  font-size:13px;
+}
+
+/* FOOTER */
+
+footer{
+  padding:56px 0;
+  text-align:center;
+  color:#8d8d8d;
+  font-size:12px;
+}
+
+/* MOBILE */
+
+@media(max-width:860px){
+
+  .nav{
+    align-items:flex-start;
+    gap:12px;
+  }
+
+  .menu{
+    gap:12px;
+    font-size:11px;
+    flex-wrap:wrap;
+    justify-content:flex-end;
+  }
+
+  .hero{
+    padding:64px 0 46px;
+  }
+
+  .hero h1{
+    font-size:58px;
+  }
+
+  section{
+    padding:56px 0;
+  }
+
+  .section-title{
+    font-size:40px;
+  }
+
+  .investment-hero,
+  .investment-grid{
+    grid-template-columns:1fr;
+  }
+
+  .bar-row{
+    grid-template-columns:74px 1fr 64px;
+  }
+
+  .stat-card,
+  .scenario-card,
+  .investment-card,
+  .chart-card,
+  .concept-card,
+  .note-card,
+  .method-card{
+    padding:26px;
+  }
+
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+
+  <div class="container nav">
+
+    <div class="logo">
+      Bear Saving Life
+    </div>
+
+    <div class="menu">
+
+      <a href="https://www.instagram.com/bear.saving/" target="_blank">
+        Instagram
+      </a>
+
+      <a href="https://bearsavingtw-art.github.io/bear-links/app.html" target="_blank">
+        財務駕駛艙
+      </a>
+
+      <a href="https://bearsavingtw-art.github.io/bear-links/bear_investment_leadmagnet.html" target="_blank">
+        投資筆記
+      </a>
+
+      <a href="https://myship.7-11.com.tw/general/detail/GM2502152714662?utm_source=ig&utm_medium=social" target="_blank">
+        存錢挑戰
+      </a>
+
+    </div>
+
+  </div>
+
+</header>
+
+<section class="hero">
+
+  <div class="container">
+
+    <small>BEAR SAVING</small>
+
+    <h1>
+      Make Ordinary<br>
+      Life Confident.
+    </h1>
+
+    <p>
+      在理財的邏輯裡，找回生活的餘裕。
+    </p>
+
+    <div class="hero-buttons">
+
+      <a class="btn btn-primary" href="#scenario">
+        開始整理我的錢
+      </a>
+
+      <a class="btn btn-secondary"
+         href="https://bearsavingtw-art.github.io/bear-links/app.html"
+         target="_blank">
+         進入財務駕駛艙
+      </a>
+
+    </div>
+
+    <div class="hero-bottom">
+
+      <div class="hero-note">
+        budgeting · saving · investment
+      </div>
+
+      <div class="hero-line"></div>
+
+    </div>
+
+  </div>
+
+</section>
+
+<section>
+
+  <div class="container">
+
+    <div class="section-label">
+      MONTHLY SAVING
+    </div>
+
+    <h2 class="section-title">
+      長期留下來的錢，<br>
+      會慢慢拉開差距。
+    </h2>
+
+    <div class="stats-grid">
+
+      <div class="stat-card">
+        <span>33.4Y</span>
+        <p>
+          每月存 5000<br>
+          長期累積到 1000 萬
+        </p>
+      </div>
+
+      <div class="stat-card">
+        <span>25.6Y</span>
+        <p>
+          每月存 10000<br>
+          長期累積到 1000 萬
+        </p>
+      </div>
+
+      <div class="stat-card">
+        <span>7.8Y</span>
+        <p>
+          每月多存 5000<br>
+          提早 7.8 年存到 1000 萬
+        </p>
+      </div>
+
+    </div>
+
+  </div>
+
+</section>
+
+<section id="scenario">
+
+  <div class="container">
+
+    <div class="section-label">
+      LIFE SCENARIOS
+    </div>
+
+    <h2 class="section-title">
+      你現在的狀態是？
+    </h2>
+
+    <p class="section-desc">
+      不同的生活狀態，需要不同的存錢方式。
+    </p>
+
+    <div class="scenario-grid">
+
+      <div class="scenario-card">
+
+        <h3>月薪 3 萬版</h3>
+
+        <p class="intro">
+          薪水進來後，每一筆都有地方要去。
+        </p>
+
+        <div class="mini-block">
+
+          <h4>預算分配</h4>
+
+          <ul>
+            <li>固定支出 50%</li>
+            <li>生活支出 25%</li>
+            <li>預存金 15%</li>
+            <li>存錢 10%</li>
+          </ul>
+
+        </div>
+
+        <div class="mini-block">
+
+          <h4>存錢順序</h4>
+
+          <ul>
+            <li>建立緊急預備金</li>
+            <li>開始預存金</li>
+            <li>穩定留下每月存款</li>
+          </ul>
+
+        </div>
+
+        <div class="tool-links">
+
+          <a href="https://bearsavingtw-art.github.io/bear-links/app.html" target="_blank">
+            財務駕駛艙
+          </a>
+
+          <a href="https://myship.7-11.com.tw/general/detail/GM2502152714662?utm_source=ig&utm_medium=social" target="_blank">
+            存錢挑戰
+          </a>
+
+        </div>
+
+      </div>
+
+      <div class="scenario-card">
+
+        <h3>月薪 6 萬版</h3>
+
+        <p class="intro">
+          收入變高後，開始建立真正的財務底氣。
+        </p>
+
+        <div class="mini-block">
+
+          <h4>預算分配</h4>
+
+          <ul>
+            <li>固定支出 40%</li>
+            <li>生活支出 20%</li>
+            <li>預存金 20%</li>
+            <li>投資 / 存錢 20%</li>
+          </ul>
+
+        </div>
+
+        <div class="mini-block">
+
+          <h4>存錢順序</h4>
+
+          <ul>
+            <li>提高存款率</li>
+            <li>建立長期投資</li>
+            <li>累積未來選擇權</li>
+          </ul>
+
+        </div>
+
+        <div class="tool-links">
+
+          <a href="https://bearsavingtw-art.github.io/bear-links/bear_investment_leadmagnet.html" target="_blank">
+            投資筆記
+          </a>
+
+          <a href="https://bearsavingtw-art.github.io/bear-links/app.html" target="_blank">
+            財務駕駛艙
+          </a>
+
+        </div>
+
+      </div>
+
+      <div class="scenario-card">
+
+        <h3>負債版</h3>
+
+        <p class="intro">
+          薪水還沒進來，卡費已經在等了。
+        </p>
+
+        <div class="mini-block">
+
+          <h4>預算分配</h4>
+
+          <ul>
+            <li>必要支出 55%</li>
+            <li>還款 25%</li>
+            <li>預存金 10%</li>
+            <li>緩衝 10%</li>
+          </ul>
+
+        </div>
+
+        <div class="mini-block">
+
+          <h4>存錢順序</h4>
+
+          <ul>
+            <li>停止新增負債</li>
+            <li>建立緊急預備金</li>
+            <li>慢慢降低負債壓力</li>
+          </ul>
+
+        </div>
+
+        <div class="tool-links">
+
+          <a href="https://bearsavingtw-art.github.io/bear-links/tool.html" target="_blank">
+            財務診斷室
+          </a>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</section>
+
+<section id="investment-notes" class="investment-section">
+
+  <div class="container">
+
+    <div class="section-label">
+      INVESTMENT NOTES
+    </div>
+
+    <h2 class="section-title">
+      Bear 的投資筆記
+    </h2>
+
+    <p class="section-desc">
+      投資不是把錢丟進市場就結束。現金流、預存金、生活安全感，都會影響你能不能長期留在市場裡。
+    </p>
+
+    <div class="investment-hero">
+
+      <div class="investment-card">
+
+        <h3>
+          長期投資真正難的地方
+        </h3>
+
+        <p>
+          市場下跌時，情緒比數字更難熬。
+        </p>
+
+        <p>
+          很多人知道長期投資的道理，遇到波動時，還是會想停止投入、停損離開，連原本預計交給時間的複利也一起中斷。
+        </p>
+
+        <div class="investment-list">
+
+          <div>
+            <b>開始前</b>
+            <span>先確認緊急預備金與生活水位</span>
+          </div>
+
+          <div>
+            <b>投入中</b>
+            <span>用定期定額降低情緒判斷</span>
+          </div>
+
+          <div>
+            <b>波動時</b>
+            <span>回到原本的時間與資金規劃</span>
+          </div>
+
+          <div>
+            <b>長期看</b>
+            <span>重點是不中斷、不亂賣、不借錢投資</span>
+          </div>
+
+        </div>
+
+      </div>
+
+      <div class="investment-card">
+
+        <h3>
+          每月投入的時間差
+        </h3>
+
+        <p>
+          以年化報酬率 8% 估算。每月多留下 5000 元，存到 1000 萬的時間差約 7.8 年。
+        </p>
+
+        <div class="table-wrap">
+
+          <table>
+
+            <tr>
+              <th>每月存款</th>
+              <th>100萬</th>
+              <th>500萬</th>
+              <th>1000萬</th>
+            </tr>
+
+            <tr>
+              <td>5000</td>
+              <td>約10.7年</td>
+              <td>約25.6年</td>
+              <td>約33.4年</td>
+            </tr>
+
+            <tr>
+              <td>10000</td>
+              <td>約6.4年</td>
+              <td>約18.4年</td>
+              <td>約25.6年</td>
+            </tr>
+
+            <tr>
+              <td>20000</td>
+              <td>約3.9年</td>
+              <td>約12.9年</td>
+              <td>約18.4年</td>
+            </tr>
+
+          </table>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <div class="chart-card">
+
+      <h3>
+        存到 1000 萬需要多久？
+      </h3>
+
+      <p>
+        每月投入金額提高後，縮短的不只是年數，也會影響你需要用多少時間換取安全感。
+      </p>
+
+      <div class="bar-chart">
+
+        <div class="bar-row">
+          <div class="bar-label">5000/月</div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width:100%;"></div>
+          </div>
+          <div class="bar-value">33.4年</div>
+        </div>
+
+        <div class="bar-row">
+          <div class="bar-label">10000/月</div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width:76.6%;"></div>
+          </div>
+          <div class="bar-value">25.6年</div>
+        </div>
+
+        <div class="bar-row">
+          <div class="bar-label">20000/月</div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width:55.1%;"></div>
+          </div>
+          <div class="bar-value">18.4年</div>
+        </div>
+
+      </div>
+
+    </div>
+
+    <div class="investment-grid">
+
+      <div class="concept-card">
+
+        <h3>
+          投資前先做什麼？
+        </h3>
+
+        <ul>
+          <li>建立 3～6 個月緊急預備金</li>
+          <li>整理固定支出與卡費壓力</li>
+          <li>把年繳、稅金、保險先放進預存金</li>
+          <li>確認每月可以穩定投入的金額</li>
+        </ul>
+
+      </div>
+
+      <div class="concept-card">
+
+        <h3>
+          小資族更需要的事
+        </h3>
+
+        <ul>
+          <li>不要因為本金小就放棄</li>
+          <li>先求開始，再慢慢提高金額</li>
+          <li>不要用下個月的薪水救這個月</li>
+          <li>讓投資變成固定習慣，不靠心情</li>
+        </ul>
+
+      </div>
+
+      <div class="concept-card">
+
+        <h3>
+          Bear 的投資觀察
+        </h3>
+
+        <ul>
+          <li>長期投資比想像中更無聊</li>
+          <li>現金流穩定，投資才容易長期</li>
+          <li>預存金會影響投資穩定度</li>
+          <li>生活不一直爆掉，投資比較不會中斷</li>
+        </ul>
+
+      </div>
+
+    </div>
+
+    <div class="note-card">
+
+      <h3>
+        投資順序
+      </h3>
+
+      <p>
+        先把生活整理到不會一直失控，再開始把一部分錢交給時間。這樣的投資，比較容易長期。
+      </p>
+
+      <ul>
+        <li>第一步：整理收支與固定支出</li>
+        <li>第二步：建立預存金與緊急預備金</li>
+        <li>第三步：用固定金額開始定期定額</li>
+        <li>第四步：收入增加時，優先提高存款率與投資率</li>
+      </ul>
+
+    </div>
+
+    <div class="cta-strip">
+
+      <div>
+        <strong>想看完整投資筆記？</strong>
+        <p>把小資族定期定額、長期投資與存錢順序整理成一份完整資源。</p>
+      </div>
+
+      <a class="btn" href="https://bearsavingtw-art.github.io/bear-links/bear_investment_leadmagnet.html" target="_blank">
+        前往投資筆記
+      </a>
+
+    </div>
+
+  </div>
+
+</section>
+
+<section>
+
+  <div class="container">
+
+    <div class="section-label">
+      BEAR METHOD
+    </div>
+
+    <h2 class="section-title">
+      Bear 的存錢邏輯
+    </h2>
+
+    <div class="method-grid">
+
+      <div class="method-card">
+        <span>①</span>
+        <h3>知道錢去哪了</h3>
+        <p>
+          建立記帳與生活水位。
+        </p>
+      </div>
+
+      <div class="method-card">
+        <span>②</span>
+        <h3>替未來留位置</h3>
+        <p>
+          預存未來的大筆支出。
+        </p>
+      </div>
+
+      <div class="method-card">
+        <span>③</span>
+        <h3>建立可動用餘額</h3>
+        <p>
+          留下真正能使用的錢。
+        </p>
+      </div>
+
+      <div class="method-card">
+        <span>④</span>
+        <h3>開始長期累積</h3>
+        <p>
+          讓時間慢慢累積資產。
+        </p>
+      </div>
+
+    </div>
+
+  </div>
+
+</section>
+
+<footer>
+  © Bear Saving Life
+</footer>
+
+</body>
+</html>

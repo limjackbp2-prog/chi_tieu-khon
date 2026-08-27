@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bear 定期定額複利計算器</title>
+  <style>
+    :root{
+      --bg:#f7f0ea;
+      --bg2:#f1e4dc;
+      --card:#fffdfb;
+      --ink:#4b3d37;
+      --muted:#8e7d75;
+      --line:#eadbd2;
+      --accent:#b77b6b;
+      --accent-deep:#8f6256;
+      --accent-soft:#f0dbd1;
+      --cream:#fff8f4;
+      --chip:#f5e7df;
+      --shadow:0 18px 50px rgba(102,72,61,.10);
+      --principal:#c8b6ae;
+      --asset:#b77b6b;
+      --grid:#eaded8;
+    }
+
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+
+    body{
+      margin:0;
+      min-height:100vh;
+      font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;
+      color:var(--ink);
+      background:
+        radial-gradient(circle at 15% 8%, rgba(255,255,255,.95) 0 7%, transparent 23%),
+        radial-gradient(circle at 87% 14%, rgba(221,191,178,.30) 0 9%, transparent 28%),
+        linear-gradient(180deg,var(--bg) 0%,var(--bg2) 100%);
+    }
+
+    body:before{
+      content:"";
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      opacity:.18;
+      background-image:
+        linear-gradient(rgba(255,255,255,.55) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.55) 1px, transparent 1px);
+      background-size:24px 24px;
+      mask-image:linear-gradient(to bottom, rgba(0,0,0,.75), transparent 70%);
+    }
+
+    .wrap{
+      max-width:840px;
+      margin:0 auto;
+      padding:34px 18px 56px;
+      position:relative;
+    }
+
+    .hero{
+      text-align:center;
+      padding:16px 16px 10px;
+    }
+
+    .logo-badge{
+      width:66px;
+      height:66px;
+      margin:0 auto 12px;
+      border-radius:22px;
+      display:grid;
+      place-items:center;
+      font-size:35px;
+      background:rgba(255,253,251,.88);
+      border:1px solid rgba(183,123,107,.15);
+      box-shadow:0 10px 30px rgba(102,72,61,.10);
+      backdrop-filter:blur(10px);
+    }
+
+    .eyebrow{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      margin-bottom:10px;
+      padding:7px 11px;
+      border-radius:999px;
+      background:rgba(255,253,251,.75);
+      border:1px solid rgba(183,123,107,.14);
+      color:var(--accent-deep);
+      font-size:12px;
+      font-weight:800;
+      letter-spacing:.08em;
+    }
+
+    h1{
+      margin:0;
+      font-size:34px;
+      line-height:1.2;
+      letter-spacing:.01em;
+      font-weight:900;
+    }
+
+    .sub{
+      margin:12px auto 0;
+      color:var(--muted);
+      font-size:15px;
+      line-height:1.75;
+      max-width:600px;
+    }
+
+    .card{
+      background:rgba(255,253,251,.94);
+      border:1px solid rgba(234,219,210,.94);
+      border-radius:28px;
+      box-shadow:var(--shadow);
+      padding:24px;
+      margin-top:20px;
+      backdrop-filter:blur(14px);
+    }
+
+    .section-head{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      margin-bottom:18px;
+    }
+
+    .section-title{
+      font-size:19px;
+      font-weight:900;
+      margin:0;
+    }
+
+    .section-chip{
+      font-size:12px;
+      font-weight:800;
+      color:var(--accent-deep);
+      background:var(--chip);
+      border-radius:999px;
+      padding:7px 10px;
+      white-space:nowrap;
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:15px;
+    }
+
+    .field label{
+      display:block;
+      font-size:13px;
+      color:var(--muted);
+      margin-bottom:8px;
+      font-weight:800;
+    }
+
+    .hint{
+      font-size:11.5px;
+      color:#9d8d85;
+      line-height:1.55;
+      margin-top:6px;
+    }
+
+    .input-wrap{ position:relative; }
+
+    input{
+      width:100%;
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.98);
+      border-radius:16px;
+      padding:14px 48px 14px 14px;
+      font-size:17px;
+      font-weight:750;
+      color:var(--ink);
+      outline:none;
+      transition:.2s ease;
+    }
+
+    input:hover{border-color:#dbc3b8}
+
+    input:focus{
+      border-color:var(--accent);
+      box-shadow:0 0 0 4px rgba(183,123,107,.12);
+    }
+
+    .unit{
+      position:absolute;
+      right:14px;
+      top:50%;
+      transform:translateY(-50%);
+      color:var(--muted);
+      font-size:13px;
+      font-weight:700;
+      pointer-events:none;
+    }
+
+    .rate-group{
+      display:grid;
+      grid-template-columns:repeat(6,minmax(0,1fr));
+      gap:9px;
+      margin-top:4px;
+    }
+
+    .rate-btn{
+      border:1px solid var(--line);
+      background:#fff;
+      color:var(--ink);
+      border-radius:14px;
+      padding:12px 6px;
+      font-size:14px;
+      font-weight:900;
+      cursor:pointer;
+      transition:.18s ease;
+      box-shadow:none;
+      margin:0;
+    }
+
+    .rate-btn:hover{
+      transform:translateY(-1px);
+      border-color:#d6b9ad;
+    }
+
+    .rate-btn.active{
+      background:linear-gradient(135deg,var(--accent) 0%,#c99283 100%);
+      color:#fff;
+      border-color:transparent;
+      box-shadow:0 8px 18px rgba(183,123,107,.20);
+    }
+
+    .custom-rate{
+      display:none;
+      margin-top:11px;
+      max-width:260px;
+    }
+
+    .reference-box{
+      margin-top:15px;
+      border:1px solid var(--line);
+      border-radius:18px;
+      background:var(--cream);
+      overflow:hidden;
+    }
+
+    .reference-toggle{
+      width:100%;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      border:none;
+      background:transparent;
+      color:var(--ink);
+      padding:14px 15px;
+      margin:0;
+      border-radius:0;
+      box-shadow:none;
+      font-size:13px;
+      font-weight:900;
+      cursor:pointer;
+    }
+
+    .reference-toggle:hover{transform:none;box-shadow:none}
+
+    .reference-content{
+      display:block;
+      padding:0 15px 15px;
+      color:var(--muted);
+      font-size:12px;
+      line-height:1.7;
+    }
+
+    .reference-content ul{
+      margin:4px 0 8px;
+      padding-left:18px;
+    }
+
+    .primary-btn{
+      width:100%;
+      border:none;
+      border-radius:18px;
+      background:linear-gradient(135deg,var(--accent) 0%,#c99283 100%);
+      color:#fff;
+      font-size:17px;
+      font-weight:900;
+      padding:15px 16px;
+      margin-top:18px;
+      cursor:pointer;
+      box-shadow:0 10px 24px rgba(183,123,107,.26);
+      transition:.2s ease;
+    }
+
+    .primary-btn:hover{
+      transform:translateY(-1px);
+      box-shadow:0 14px 28px rgba(183,123,107,.30);
+    }
+
+    .primary-btn:active{transform:translateY(0)}
+
+    .result{display:none}
+
+    .chart-wrap{
+      background:#fff;
+      border:1px solid var(--line);
+      border-radius:20px;
+      padding:16px 12px 10px;
+      overflow:hidden;
+    }
+
+    .legend{
+      display:flex;
+      flex-wrap:wrap;
+      gap:14px;
+      align-items:center;
+      margin:0 4px 10px;
+      font-size:12px;
+      color:var(--muted);
+      font-weight:800;
+    }
+
+    .legend-item{
+      display:flex;
+      align-items:center;
+      gap:7px;
+    }
+
+    .dot{
+      width:10px;
+      height:10px;
+      border-radius:999px;
+      display:inline-block;
+    }
+
+    .dot.principal{ background:var(--principal); }
+    .dot.asset{ background:var(--asset); }
+
+    canvas{
+      width:100%;
+      height:320px;
+      display:block;
+    }
+
+    .summary{
+      margin-top:18px;
+      text-align:center;
+      padding:10px 4px 2px;
+    }
+
+    .summary-kicker{
+      color:var(--muted);
+      font-size:13px;
+      font-weight:800;
+      margin-bottom:7px;
+    }
+
+    .summary-big{
+      font-size:38px;
+      font-weight:950;
+      color:var(--accent);
+      line-height:1.1;
+      letter-spacing:-.02em;
+    }
+
+    .summary-note{
+      margin-top:8px;
+      color:var(--muted);
+      font-size:12.5px;
+      line-height:1.65;
+    }
+
+    .stat-grid{
+      display:grid;
+      grid-template-columns:repeat(3,minmax(0,1fr));
+      gap:10px;
+      margin-top:16px;
+    }
+
+    .stat{
+      background:linear-gradient(180deg,#fff 0%,#f9eee8 100%);
+      border:1px solid var(--line);
+      border-radius:18px;
+      padding:15px 12px;
+      text-align:center;
+    }
+
+    .stat .k{
+      font-size:12px;
+      color:var(--muted);
+      margin-bottom:7px;
+      font-weight:800;
+    }
+
+    .stat .v{
+      font-size:20px;
+      font-weight:950;
+    }
+
+    .milestones{
+      margin-top:16px;
+      display:grid;
+      grid-template-columns:repeat(3,minmax(0,1fr));
+      gap:10px;
+    }
+
+    .milestone{
+      background:var(--cream);
+      border:1px solid var(--line);
+      border-radius:16px;
+      padding:13px 12px;
+    }
+
+    .milestone .y{
+      font-size:12px;
+      color:var(--accent-deep);
+      font-weight:900;
+      margin-bottom:7px;
+    }
+
+    .milestone .m{
+      font-size:12px;
+      color:var(--muted);
+      line-height:1.7;
+    }
+
+    .explain{
+      margin-top:16px;
+      background:#fff;
+      border:1px solid var(--line);
+      border-radius:18px;
+      padding:16px;
+      font-size:14px;
+      line-height:1.85;
+      color:#665751;
+    }
+
+    .formula{
+      margin-top:13px;
+      font-size:11.5px;
+      color:#9a8a82;
+      line-height:1.75;
+      padding:0 2px;
+    }
+
+    .footer{
+      text-align:center;
+      color:#9b8d86;
+      font-size:11.5px;
+      padding:20px 8px 0;
+      line-height:1.7;
+    }
+
+    @media (max-width:680px){
+      .wrap{padding:26px 14px 44px}
+      h1{font-size:29px}
+      .card{padding:18px;border-radius:24px}
+      .grid,.stat-grid,.milestones{grid-template-columns:1fr}
+      .rate-group{grid-template-columns:repeat(3,minmax(0,1fr))}
+      .section-head{align-items:flex-start}
+      .section-chip{font-size:11px}
+      canvas{height:280px}
+      .summary-big{font-size:34px}
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <section class="hero">
+      <div class="logo-badge">🐻</div>
+      <div class="eyebrow">Bear Money Tools</div>
+      <h1>你的錢，30年後會變多少？</h1>
+      <div class="sub">
+        每月固定投入一點，看看時間會把它變成什麼樣子。<br>
+        把「自己投入的本金」和「預估投資資產」畫成曲線給你看。
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="section-head">
+        <div class="section-title">① 你打算怎麼投資？</div>
+        <div class="section-chip">基本條件</div>
+      </div>
+
+      <div class="grid">
+        <div class="field">
+          <label for="monthly">每月投入金額</label>
+          <div class="input-wrap">
+            <input id="monthly" type="number" inputmode="decimal" min="0" step="100" value="10000">
+            <span class="unit">元</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="years">投資時間</label>
+          <div class="input-wrap">
+            <input id="years" type="number" inputmode="decimal" min="1" step="1" value="30">
+            <span class="unit">年</span>
+          </div>
+        </div>
+
+        <div class="field" style="grid-column:1 / -1;">
+          <label for="initial">目前已投資資產價值（可不填）</label>
+          <div class="input-wrap">
+            <input id="initial" type="number" inputmode="decimal" min="0" step="1000" value="0">
+            <span class="unit">元</span>
+          </div>
+          <div class="hint">填目前股票、ETF、基金等投資的現值，不是累積投入成本。</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="section-head">
+        <div class="section-title">② 選一個預期年化報酬率</div>
+        <div class="section-chip">試算假設</div>
+      </div>
+
+      <div class="rate-group" id="rateGroup">
+        <button type="button" class="rate-btn" data-rate="1">1%</button>
+        <button type="button" class="rate-btn" data-rate="3">3%</button>
+        <button type="button" class="rate-btn" data-rate="5">5%</button>
+        <button type="button" class="rate-btn active" data-rate="7">7%</button>
+        <button type="button" class="rate-btn" data-rate="10">10%</button>
+        <button type="button" class="rate-btn" data-rate="custom">自訂</button>
+      </div>
+
+      <div class="custom-rate" id="customRateWrap">
+        <label for="customRate">自訂年化報酬率</label>
+        <div class="input-wrap">
+          <input id="customRate" type="number" inputmode="decimal" min="-99" max="100" step="0.1" value="7">
+          <span class="unit">%</span>
+        </div>
+      </div>
+
+      <div class="hint" style="margin-top:12px;">
+        不知道怎麼選？可先用 5%～7% 做較保守的長期試算。歷史報酬不代表未來報酬。
+      </div>
+
+      <div class="reference-box">
+        <button type="button" class="reference-toggle" id="referenceToggle">
+          <span>ⓘ 報酬率參考</span>
+          <span id="referenceArrow">－</span>
+        </button>
+        <div class="reference-content" id="referenceContent">
+          <ul>
+            <li>銀行一般活存：通常約 1% 以下。</li>
+            <li>S&amp;P 500 長期歷史平均：約 10%／年。</li>
+            <li>台股大盤長期報酬會依統計期間、是否含息而不同，因此不放單一固定數字。</li>
+          </ul>
+          這些數字只用來幫助理解不同報酬假設，不代表未來一定能達成。
+        </div>
+      </div>
+
+      <button class="primary-btn" id="calcBtn">看看我的錢怎麼長大</button>
+    </section>
+
+    <section class="card result" id="resultCard">
+      <div class="section-head">
+        <div class="section-title">③ 看看你的錢怎麼長大</div>
+        <div class="section-chip">本金 vs 預估資產</div>
+      </div>
+
+      <div class="chart-wrap">
+        <div class="legend">
+          <div class="legend-item"><span class="dot principal"></span>自己投入的本金</div>
+          <div class="legend-item"><span class="dot asset"></span>預估投資資產</div>
+        </div>
+        <canvas id="growthChart"></canvas>
+      </div>
+
+      <div class="summary">
+        <div class="summary-kicker">投資 <span id="summaryYears">30</span> 年後</div>
+        <div class="summary-big" id="finalAsset">—</div>
+        <div class="summary-note" id="summaryNote">—</div>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat">
+          <div class="k">自己投入本金</div>
+          <div class="v" id="totalPrincipal">—</div>
+        </div>
+        <div class="stat">
+          <div class="k">預估投資資產</div>
+          <div class="v" id="estimatedAsset">—</div>
+        </div>
+        <div class="stat">
+          <div class="k">時間幫你長出來的</div>
+          <div class="v" id="growthAmount">—</div>
+        </div>
+      </div>
+
+      <div class="milestones" id="milestones"></div>
+
+      <div class="explain" id="explain">—</div>
+
+      <div class="formula">
+        試算假設每月月底固定投入，並用固定年化報酬率換算成月報酬率進行複利。
+        實際投資報酬會隨市場波動，不會像圖中的曲線一樣平滑；本工具僅供理解長期定期定額與複利效果。
+      </div>
+    </section>
+
+    <div class="footer">
+      Bear Money Tools · 僅供理財教育與試算參考，不構成任何投資建議。
+    </div>
+  </main>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  let selectedRate = 7;
+  let chartData = [];
+
+  function money(n){
+    if (!Number.isFinite(n)) return "—";
+    return Math.round(n).toLocaleString("zh-TW") + " 元";
+  }
+
+  function moneyShort(n){
+    if (!Number.isFinite(n)) return "—";
+    if (Math.abs(n) >= 100000000){
+      return (n / 100000000).toFixed(2).replace(/\.00$/,"") + " 億";
+    }
+    if (Math.abs(n) >= 10000){
+      return (n / 10000).toFixed(1).replace(/\.0$/,"") + " 萬";
+    }
+    return Math.round(n).toLocaleString("zh-TW") + " 元";
+  }
+
+  function getNum(id){
+    return Number($(id).value || 0);
+  }
+
+  function calcValues(monthly, years, annualRate, initial){
+    const months = Math.round(years * 12);
+    const monthlyRate = annualRate / 100 / 12;
+    let asset = initial;
+    const points = [{year:0, principal:initial, asset:initial}];
+
+    for(let m=1; m<=months; m++){
+      asset = asset * (1 + monthlyRate) + monthly;
+      if(m % 12 === 0 || m === months){
+        const y = m / 12;
+        points.push({
+          year:y,
+          principal:initial + monthly * m,
+          asset:asset
+        });
+      }
+    }
+    return points;
+  }
+
+  document.querySelectorAll(".rate-btn").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      document.querySelectorAll(".rate-btn").forEach(b=>b.classList.remove("active"));
+      btn.classList.add("active");
+
+      if(btn.dataset.rate === "custom"){
+        $("customRateWrap").style.display = "block";
+        selectedRate = getNum("customRate");
+      } else {
+        $("customRateWrap").style.display = "none";
+        selectedRate = Number(btn.dataset.rate);
+      }
+    });
+  });
+
+  $("customRate").addEventListener("input", ()=>{
+    selectedRate = getNum("customRate");
+  });
+
+  $("referenceToggle").addEventListener("click", ()=>{
+    const open = $("referenceContent").style.display === "block";
+    $("referenceContent").style.display = open ? "none" : "block";
+    $("referenceArrow").textContent = open ? "＋" : "－";
+  });
+
+  function drawChart(points){
+    const canvas = $("growthChart");
+    const rect = canvas.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = Math.max(320, rect.width) * dpr;
+    canvas.height = Math.max(240, rect.height) * dpr;
+
+    const ctx = canvas.getContext("2d");
+    ctx.scale(dpr, dpr);
+
+    const W = canvas.width / dpr;
+    const H = canvas.height / dpr;
+
+    const pad = {left:58, right:18, top:18, bottom:40};
+    const innerW = W - pad.left - pad.right;
+    const innerH = H - pad.top - pad.bottom;
+
+    ctx.clearRect(0,0,W,H);
+
+    const maxY = Math.max(...points.map(p=>Math.max(p.asset,p.principal)),1);
+    const niceMax = maxY * 1.10;
+    const maxX = Math.max(...points.map(p=>p.year),1);
+
+    const x = year => pad.left + (year / maxX) * innerW;
+    const y = val => pad.top + innerH - (val / niceMax) * innerH;
+
+    // grid
+    ctx.strokeStyle = "#eaded8";
+    ctx.lineWidth = 1;
+    ctx.font = "11px -apple-system, BlinkMacSystemFont, PingFang TC, sans-serif";
+    ctx.fillStyle = "#9a8a82";
+    ctx.textAlign = "right";
+    ctx.textBaseline = "middle";
+
+    for(let i=0;i<=4;i++){
+      const gy = pad.top + innerH * (i/4);
+      ctx.beginPath();
+      ctx.moveTo(pad.left, gy);
+      ctx.lineTo(W-pad.right, gy);
+      ctx.stroke();
+
+      const value = niceMax * (1 - i/4);
+      ctx.fillText(formatAxis(value), pad.left-8, gy);
+    }
+
+    ctx.textAlign = "center";
+    ctx.textBaseline = "top";
+    const tickCount = Math.min(6, Math.max(3, Math.floor(maxX/5)+1));
+    for(let i=0;i<tickCount;i++){
+      const yr = maxX * i/(tickCount-1);
+      const gx = x(yr);
+      ctx.beginPath();
+      ctx.moveTo(gx,pad.top);
+      ctx.lineTo(gx,pad.top+innerH);
+      ctx.stroke();
+      ctx.fillText(Math.round(yr)+"年", gx, pad.top+innerH+10);
+    }
+
+    drawLine(points, "principal", "#c8b6ae", 3);
+    drawLine(points, "asset", "#b77b6b", 4);
+
+    function drawLine(data,key,color,width){
+      ctx.beginPath();
+      data.forEach((p,i)=>{
+        const px=x(p.year), py=y(p[key]);
+        if(i===0) ctx.moveTo(px,py);
+        else ctx.lineTo(px,py);
+      });
+      ctx.strokeStyle=color;
+      ctx.lineWidth=width;
+      ctx.lineCap="round";
+      ctx.lineJoin="round";
+      ctx.stroke();
+    }
+
+    function formatAxis(v){
+      if(v>=100000000) return (v/100000000).toFixed(1)+"億";
+      if(v>=10000) return Math.round(v/10000)+"萬";
+      return Math.round(v).toLocaleString("zh-TW");
+    }
+  }
+
+  function milestoneYears(totalYears){
+    if(totalYears <= 5) return [1, Math.max(2, Math.round(totalYears/2)), totalYears];
+    if(totalYears <= 15) return [5, 10, totalYears];
+    return [
+      Math.min(10,totalYears),
+      Math.min(20,totalYears),
+      totalYears
+    ].filter((v,i,a)=>a.indexOf(v)===i);
+  }
+
+  function findPoint(points, year){
+    return points.reduce((best,p)=>Math.abs(p.year-year)<Math.abs(best.year-year)?p:best,points[0]);
+  }
+
+  function calculate(){
+    const monthly = getNum("monthly");
+    const years = getNum("years");
+    const initial = getNum("initial");
+    const annualRate = selectedRate;
+
+    if(monthly < 0 || years <= 0 || initial < 0){
+      alert("請確認輸入的數字是否正確。");
+      return;
+    }
+
+    if(!Number.isFinite(annualRate)){
+      alert("請選擇或輸入預期年化報酬率。");
+      return;
+    }
+
+    chartData = calcValues(monthly, years, annualRate, initial);
+    const last = chartData[chartData.length-1];
+    const totalPrincipal = last.principal;
+    const finalAsset = last.asset;
+    const growth = finalAsset - totalPrincipal;
+
+    $("summaryYears").textContent = years;
+    $("finalAsset").textContent = moneyShort(finalAsset);
+    $("summaryNote").textContent =
+      `以每月 ${moneyShort(monthly)}、年化報酬率 ${annualRate}% 試算。`;
+
+    $("totalPrincipal").textContent = moneyShort(totalPrincipal);
+    $("estimatedAsset").textContent = moneyShort(finalAsset);
+    $("growthAmount").textContent = moneyShort(growth);
+
+    const mWrap = $("milestones");
+    mWrap.innerHTML = "";
+    milestoneYears(years).forEach(y=>{
+      const p = findPoint(chartData,y);
+      const div = document.createElement("div");
+      div.className = "milestone";
+      div.innerHTML =
+        `<div class="y">第 ${Math.round(p.year)} 年</div>` +
+        `<div class="m">投入本金：<strong>${moneyShort(p.principal)}</strong><br>` +
+        `預估資產：<strong>${moneyShort(p.asset)}</strong></div>`;
+      mWrap.appendChild(div);
+    });
+
+    $("explain").innerHTML =
+      `你自己投入的本金約為 <strong>${money(totalPrincipal)}</strong>，` +
+      `在年化報酬率 <strong>${annualRate}%</strong> 的試算下，` +
+      `${years} 年後預估投資資產約為 <strong>${money(finalAsset)}</strong>。` +
+      `<br><br>其中約 <strong>${money(growth)}</strong> 並不是你另外存進去的錢，` +
+      `而是原本投入的資產隨著時間參與複利後，試算出來的成長。` +
+      `<br><br>前面的時間看起來可能長得很慢，但時間拉長後，資產曲線才會慢慢和本金拉開。`;
+
+    $("resultCard").style.display = "block";
+    requestAnimationFrame(()=>{
+      drawChart(chartData);
+      $("resultCard").scrollIntoView({behavior:"smooth", block:"start"});
+    });
+  }
+
+  $("calcBtn").addEventListener("click", calculate);
+
+  ["monthly","years","initial","customRate"].forEach(id=>{
+    $(id).addEventListener("keydown", e=>{
+      if(e.key === "Enter") calculate();
+    });
+  });
+
+  window.addEventListener("resize", ()=>{
+    if(chartData.length && $("resultCard").style.display === "block"){
+      drawChart(chartData);
+    }
+  });
+</script>
+</body>
+</html>

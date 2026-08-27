@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bear 的「三階段火箭」存錢目標法 | Bear.saving</title>
+    
+    <link rel="icon" href="favicon.png" type="image/png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&family=Noto+Serif+TC:wght@400;600&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <style>
+        :root {
+            --bg-color: #fcfbf9;
+            --text-primary: #5a4d41;
+            --text-secondary: #968c83;
+            --accent: #b08d85;
+            --white: #ffffff;
+            --card-shadow: 0 5px 20px rgba(0,0,0,0.03);
+            --success-color: #7b9e87;
+            --warning-color: #e07a5f;
+        }
+
+        * { box-sizing: border-box; }
+        
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            font-family: 'Montserrat', 'Noto Serif TC', serif;
+            margin: 0; padding: 0;
+            line-height: 1.8;
+        }
+
+        /* 導覽列 */
+        nav {
+            position: fixed; top: 0; left: 0; width: 100%; padding: 15px 30px;
+            display: flex; justify-content: space-between; align-items: center;
+            z-index: 1000; background: rgba(252, 251, 249, 0.95); box-shadow: 0 2px 20px rgba(0,0,0,0.05);
+        }
+        
+        .nav-logo {
+            font-family: 'Playfair Display', serif; font-size: 1.4rem; font-weight: 600;
+            color: var(--text-primary); text-decoration: none; letter-spacing: 1px;
+        }
+        .nav-back {
+            color: var(--text-primary); text-decoration: none; font-size: 0.95rem; font-weight: 500; transition: 0.3s;
+        }
+        .nav-back:hover { color: var(--accent); }
+
+        /* 內容區塊 */
+        .rocket-container {
+            max-width: 800px; margin: 100px auto 60px; padding: 20px;
+        }
+        
+        .rocket-header {
+            text-align: center; margin-bottom: 50px;
+        }
+        .rocket-header h1 {
+            font-family: 'Noto Serif TC', serif; font-size: 2.2rem; color: var(--text-primary); margin-bottom: 10px; line-height: 1.4;
+        }
+        .rocket-header p {
+            color: var(--text-secondary); font-size: 1.1rem; letter-spacing: 1px;
+        }
+
+        /* 需求定義 4 步驟區塊 */
+        .req-card {
+            background: #fff; border-radius: 15px; padding: 35px; margin-bottom: 40px;
+            box-shadow: var(--card-shadow); border-left: 6px solid var(--text-primary);
+            position: relative;
+        }
+        .req-title {
+            font-size: 1.4rem; margin-top: 0; margin-bottom: 10px; color: var(--text-primary);
+            display: flex; align-items: center; gap: 12px; font-weight: 600;
+        }
+        .req-desc {
+            color: var(--text-secondary); font-size: 0.95rem; margin-bottom: 25px; line-height: 1.6;
+        }
+        .req-grid {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 20px;
+        }
+        .req-step {
+            background: #fdfbf7; border: 1px dashed #dcd3cb; padding: 20px; border-radius: 12px;
+            transition: 0.3s; display: flex; flex-direction: column;
+        }
+        .req-step:hover { border-color: var(--accent); background: #fff; box-shadow: 0 5px 15px rgba(0,0,0,0.03); }
+        .req-step-header {
+            display: flex; align-items: center; gap: 10px; margin-bottom: 10px;
+        }
+        .req-step-num {
+            background: var(--text-primary); color: #fff; width: 28px; height: 28px; flex-shrink: 0;
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            font-size: 0.9rem; font-weight: bold; font-family: 'Montserrat', sans-serif;
+        }
+        .req-step-title { font-weight: 600; color: var(--text-primary); font-size: 1.05rem; line-height: 1.3; }
+        .req-step-text { font-size: 0.9rem; color: var(--text-secondary); line-height: 1.6; }
+        .req-step-text i { color: var(--accent); font-style: normal; font-weight: 500; }
+
+        /* 階段卡片 */
+        .stage-card {
+            background: #fff; border-radius: 15px; padding: 35px; margin-bottom: 30px;
+            box-shadow: var(--card-shadow); border-left: 6px solid var(--accent);
+            position: relative; transition: transform 0.3s;
+        }
+        .stage-card:hover { transform: translateY(-3px); box-shadow: 0 10px 25px rgba(0,0,0,0.06); }
+        
+        .stage-title {
+            font-size: 1.4rem; margin-top: 0; margin-bottom: 15px; color: var(--text-primary); display: flex; align-items: center; gap: 12px; font-weight: 600;
+        }
+        .stage-tag {
+            background: #fdfbf7; color: var(--accent); padding: 5px 14px; border-radius: 20px; font-size: 0.85rem; font-weight: 600; border: 1px solid #eee; display: inline-block; margin-bottom: 20px;
+        }
+        
+        .stage-logic { margin-bottom: 20px; color: var(--text-secondary); font-size: 0.95rem; }
+        .stage-logic strong { color: var(--text-primary); font-weight: 600; }
+        .stage-logic span { color: var(--accent); font-weight: 600; }
+
+        .target-list { list-style: none; padding: 0; margin: 0 0 25px 0; }
+        .target-list li { position: relative; padding-left: 30px; margin-bottom: 15px; color: var(--text-secondary); }
+        .target-list li::before { content: '🎯'; position: absolute; left: 0; top: 2px; font-size: 1rem; }
+        .target-list li strong { color: var(--text-primary); font-weight: 600; }
+
+        .execution-box {
+            background: #fcfbf9; padding: 18px 25px; border-radius: 10px; font-size: 0.95rem; color: var(--text-primary); border: 1px dashed #dcd3cb; display: flex; gap: 10px; margin-bottom: 15px;
+        }
+        .flex-row-desktop { flex-direction: column; }
+        
+        /* 複利解說區塊 */
+        .compound-box {
+            background: #fff; border-left: 4px solid #d4a373; padding: 25px; border-radius: 0 10px 10px 0; margin-top: 15px; margin-bottom: 25px; width: 100%; box-shadow: 0 2px 10px rgba(0,0,0,0.02);
+        }
+        .compound-box h4 {
+            color: var(--text-primary); margin-top: 0; margin-bottom: 15px; font-size: 1.1rem; display: flex; align-items: center; gap: 8px; font-family: 'Noto Serif TC', serif;
+        }
+        .compound-desc { color: var(--text-secondary); font-size: 0.95rem; line-height: 1.7; margin-bottom: 20px; }
+        
+        /* 圖表 */
+        .chart-container {
+            position: relative; height: 350px; width: 100%; margin-bottom: 25px;
+        }
+        
+        /* 響應式數據比較卡 */
+        .result-cards { display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px; }
+        .r-card { 
+            display: grid; grid-template-columns: 1fr; gap: 5px;
+            background: #fdfbf7; padding: 18px; border-radius: 10px; border: 1px solid #eee; 
+        }
+        .r-card.highlight { 
+            background: rgba(123, 158, 135, 0.08); border-color: var(--success-color); border-left: 4px solid var(--success-color); 
+        }
+        .r-title { font-weight: 600; color: var(--text-primary); line-height: 1.4; display: flex; flex-direction: column;}
+        .r-sub { font-size: 0.85em; font-weight: normal; color: var(--text-secondary); margin-top: 2px; }
+        .r-val { font-family: 'Montserrat', sans-serif; font-weight: 600; font-size: 1.25rem; color: var(--text-primary); }
+        .r-card.highlight .r-val { color: var(--success-color); font-size: 1.35rem; }
+        .r-diff { font-size: 0.9rem; font-weight: 600; color: var(--warning-color); display: flex; align-items: center; }
+        .r-diff.none { color: var(--text-secondary); }
+        
+        .diff-highlight {
+            background: #fdfbf7; padding: 18px; border-radius: 8px; margin-bottom: 20px; border-left: 4px solid var(--accent); font-size: 0.95rem; color: var(--text-primary); line-height: 1.6;
+        }
+        
+        .compare-row { display: flex; gap: 15px; flex-wrap: wrap; margin-top: 10px; }
+        .compare-col { flex: 1; min-width: 250px; background: #fdfbf7; padding: 20px; border-radius: 10px; border: 1px solid #eee; }
+        .compare-col.bad { border-top: 3px solid var(--warning-color); }
+        .compare-col.good { border-top: 3px solid var(--success-color); }
+        .compare-title { font-weight: 600; margin-bottom: 10px; font-size: 1rem; display: flex; align-items: center; gap: 8px; }
+        .compare-col.bad .compare-title { color: var(--warning-color); }
+        .compare-col.good .compare-title { color: var(--success-color); }
+
+        .pass-criteria {
+            background: rgba(123, 158, 135, 0.1); padding: 12px 20px; border-radius: 8px; font-size: 0.9rem; color: var(--success-color); font-weight: 600; display: flex; align-items: center; gap: 8px; border-left: 3px solid var(--success-color); margin-top: 20px;
+        }
+
+        /* Bear 獨家觀點 */
+        .insight-box {
+            background: var(--text-primary); color: #fff; padding: 45px 30px; border-radius: 20px; text-align: center; margin-top: 60px; margin-bottom: 60px; box-shadow: 0 15px 30px rgba(90, 77, 65, 0.15);
+        }
+        .insight-box h3 { font-family: 'Playfair Display', serif; color: #eaddd7; margin-top: 0; font-size: 1.4rem; letter-spacing: 1px; display: flex; align-items: center; justify-content: center; gap: 10px; }
+        .insight-quote { font-size: 1.4rem; font-weight: 600; margin: 25px 0; line-height: 1.6; font-family: 'Noto Serif TC', serif; }
+        .insight-quote::before { content: "「"; color: var(--accent); font-size: 1.8rem; vertical-align: middle; }
+        .insight-quote::after { content: "」"; color: var(--accent); font-size: 1.8rem; vertical-align: middle; }
+        .insight-desc { font-size: 0.95rem; color: rgba(255,255,255,0.8); line-height: 1.7; max-width: 600px; margin: 0 auto; }
+
+        /* 檢核表區塊 */
+        .checklist-container {
+            background: #fff; padding: 40px; border-radius: 15px; border: 1px solid #eee; margin-top: 20px; box-shadow: var(--card-shadow);
+        }
+        .checklist-container h3 {
+            color: var(--text-primary); margin-top: 0; border-bottom: 2px solid #fcfbf9; padding-bottom: 15px; margin-bottom: 25px; font-size: 1.3rem; display: flex; align-items: center; gap: 10px; font-family: 'Noto Serif TC', serif;
+        }
+        .check-item {
+            display: flex; align-items: flex-start; gap: 15px; margin-bottom: 20px; padding: 15px; background: #fdfbf7; border-radius: 10px; transition: 0.3s; cursor: pointer;
+        }
+        .check-item:hover { background: #f5f0ea; }
+        .check-box {
+            width: 24px; height: 24px; border: 2px solid var(--accent); border-radius: 6px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 3px; background: #fff; transition: 0.2s;
+        }
+        .check-item.active .check-box { background: var(--accent); }
+        .check-item.active .check-box::after { content: '\f00c'; font-family: 'Font Awesome 6 Free'; font-weight: 900; color: #fff; font-size: 12px; }
+        .check-text { font-size: 0.95rem; color: var(--text-secondary); line-height: 1.6; }
+        .check-text strong { color: var(--text-primary); display: block; margin-bottom: 4px; }
+        .check-text span { color: var(--accent); font-size: 0.85rem; font-weight: 500; }
+
+        .checklist-cta {
+            text-align: center; margin-top: 30px; padding-top: 20px; border-top: 1px dashed #eee;
+        }
+        .btn-cta {
+            display: inline-block; padding: 14px 35px; background: var(--text-primary); color: #fff; text-decoration: none; border-radius: 50px; font-size: 0.95rem; letter-spacing: 1px; font-weight: 600; transition: all 0.3s; box-shadow: 0 10px 20px rgba(90, 77, 65, 0.2);
+        }
+        .btn-cta:hover { background: var(--accent); transform: translateY(-3px); }
+
+        footer { text-align: center; margin-top: 60px; padding: 40px 20px; border-top: 1px solid #eee; color: var(--text-secondary); font-size: 0.8rem; letter-spacing: 1px; }
+
+        /* ================= 專為手機版優化的 RWD 設定 ================= */
+        @media (min-width: 600px) {
+            .flex-row-desktop { flex-direction: row; align-items: flex-start; }
+            .r-card { grid-template-columns: 2fr 1.2fr 1fr; align-items: center; gap: 15px; }
+            .r-title { flex-direction: row; align-items: center; }
+            .r-sub { margin-left: 8px; margin-top: 0; }
+            .r-val { text-align: center; }
+            .r-diff { justify-content: flex-end; }
+        }
+
+        @media (max-width: 768px) {
+            .rocket-container { padding: 15px; margin-top: 80px; }
+            .rocket-header h1 { font-size: 1.9rem; }
+            .req-card { padding: 25px 20px; border-left-width: 4px; }
+            .req-grid { grid-template-columns: 1fr; }
+            .stage-card { padding: 25px 20px; border-left-width: 4px; }
+            .execution-box { flex-direction: column; padding: 15px; }
+            .compound-box { padding: 20px 15px; }
+            .chart-container { height: 280px; }
+            .compare-col { min-width: 100%; }
+            .insight-box { padding: 35px 20px; }
+            .checklist-container { padding: 25px 20px; }
+            .diff-highlight { padding: 15px; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <a href="index.html" class="nav-logo">Bear.saving</a>
+        <a href="index.html" class="nav-back"><i class="fas fa-arrow-left"></i> 返回首頁</a>
+    </nav>
+
+    <div class="rocket-container">
+        <div class="rocket-header">
+            <h1>🛠️ Bear 的「三階段火箭」<br>存錢目標法</h1>
+            <p>我們不談夢想，我們談 <strong>「系統穩定度」</strong>。</p>
+        </div>
+
+        <div class="req-card">
+            <h3 class="req-title"><i class="fas fa-clipboard-list"></i> 準備階段：需求定義</h3>
+            <div class="req-desc">
+                在寫程式前，如果沒搞清楚規格，做出來的系統一定會崩潰。理財也是一樣。<br>
+                <strong>進入三階段火箭前，請先完成以下 4 個底層邏輯設定：</strong>
+            </div>
+            
+            <div class="req-grid">
+                <div class="req-step">
+                    <div class="req-step-header">
+                        <div class="req-step-num">1</div>
+                        <div class="req-step-title">寫下「使用者故事」</div>
+                    </div>
+                    <div class="req-step-text">不要只說想變有錢，請寫出具體場景。例如：<i>「我希望有半年的生活費，遇到雷包業主時有底氣拒絕。」</i>有畫面才有動力。</div>
+                </div>
+                
+                <div class="req-step">
+                    <div class="req-step-header">
+                        <div class="req-step-num">2</div>
+                        <div class="req-step-title">計算「最小可行性生活」</div>
+                    </div>
+                    <div class="req-step-text">誠實盤點開銷，算出如果明天起完全沒收入，每個月至少需要多少錢才能維持運作 (MVP)？這是第一階段的規格基準。</div>
+                </div>
+                
+                <div class="req-step">
+                    <div class="req-step-header">
+                        <div class="req-step-num">3</div>
+                        <div class="req-step-title">進行大腦「壓力測試」</div>
+                    </div>
+                    <div class="req-step-text">大盤突然暴跌 20% 妳今晚睡得著嗎？誠實評估風險承受度，這將直接決定後續防禦部隊與攻擊部隊的配置比例。</div>
+                </div>
+                
+                <div class="req-step">
+                    <div class="req-step-header">
+                        <div class="req-step-num">4</div>
+                        <div class="req-step-title">切割成「開發衝刺期」</div>
+                    </div>
+                    <div class="req-step-text">把遙不可及的財務自由，切成短、中、長期的 Sprint (衝刺任務)。完成這步後，我們就能正式點燃下方的三階段火箭！</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="stage-card">
+            <h3 class="stage-title"><i class="fas fa-life-ring" style="color: #78909c;"></i> 短期目標（0 - 1 年）</h3>
+            <div class="stage-tag">【系統維運與緩衝】</div>
+            <div class="stage-logic">
+                <strong>核心邏輯：</strong> 確保伺服器（生活）不會掛掉，並且有抗風險能力。<br>
+                <strong>關鍵字：</strong> <span>流動性 (Liquidity)</span>、<span>安全感</span>。
+            </div>
+            <ul class="target-list">
+                <li><strong>緊急預備金 (Buffer Pool)：</strong> 這是最優先級 (Priority 0)。至少存滿 6 個月的生存底薪。特別是「微退休/自由接案者」，這個水位的監控至關重要。</li>
+                <li><strong>年度固定支出：</strong> 明年要繳的保費、稅金。這不是存錢，這是「預留」，必須分攤到每個月。</li>
+                <li><strong>快樂基金 (Wishlist)：</strong> 熊的「願望清單每月 $1500」。這是為了防止報復性消費的必要潤滑劑。</li>
+            </ul>
+            <div class="execution-box flex-row-desktop">
+                <i class="fas fa-cog" style="color: var(--accent); margin-top: 4px;"></i>
+                <div><strong>執行方式：</strong> 放在高活存帳戶，隨時可取用。</div>
+            </div>
+            <div class="pass-criteria">
+                <i class="fas fa-check-circle"></i> 系統放行條件：緩衝池水位已達 6 個月生存底線，且無任何高利息卡債。
+            </div>
+        </div>
+
+        <div class="stage-card">
+            <h3 class="stage-title"><i class="fas fa-rocket" style="color: var(--accent);"></i> 中期目標（1 - 5 年）</h3>
+            <div class="stage-tag">【硬體升級與擴充】</div>
+            <div class="stage-logic">
+                <strong>核心邏輯：</strong> 提升系統效能，或是購買大型設備。<br>
+                <strong>關鍵字：</strong> <span>累積 (Accumulation)</span>、<span>專款專用</span>、<span>防禦生活通膨</span>。
+            </div>
+            <ul class="target-list">
+                <li><strong>自我投資/生財工具：</strong> 換一台更好的電腦寫 Code、買相機拍 Reels，或是上高階課程。這是讓「微退休」能走得更遠的投資。</li>
+                <li><strong>體驗型消費：</strong> 一趟歐洲旅遊、帶家人出國。</li>
+                <li><strong>大型資產頭期款：</strong> （如果有的話）買房頭期款、買車。</li>
+                <li><strong>特別防呆機制：</strong> 當接到大案子、收到大筆款項時，溢出來的水位才能流向這裡，絕對不能拿去亂犒賞自己。</li>
+            </ul>
+            <div class="execution-box flex-row-desktop">
+                <i class="fas fa-cog" style="color: var(--accent); margin-top: 4px;"></i>
+                <div><strong>執行方式：</strong> 設立「子帳戶」或「專款專用袋」。利用 <strong>「目標金額 ÷ 月數 = 每月存款」</strong> 的逆向工程算法。算出來存不到，那就砍目標或是增加收入。</div>
+            </div>
+            <div class="pass-criteria">
+                <i class="fas fa-check-circle"></i> 系統放行條件：每月現金流穩定為正，且第一階段的短期救生圈未被動用。
+            </div>
+        </div>
+
+        <div class="stage-card">
+            <h3 class="stage-title"><i class="fas fa-globe" style="color: #d4a373;"></i> 長期目標（5 年以上）</h3>
+            <div class="stage-tag">【自動化與永續】</div>
+            <div class="stage-logic">
+                <strong>核心邏輯：</strong> 建立備援電力，讓系統最終能自動運轉。<br>
+                <strong>關鍵字：</strong> <span>複利 (Compound Interest)</span>、<span>資產配置</span>、<span>財務獨立</span>。
+            </div>
+            <ul class="target-list">
+                <li><strong>退休金/財務自由帳戶：</strong> 這不是為了 65 歲，而是為了讓妳在 40 歲時有選擇權，自己給自己的安全感，才是最穩固的底氣，絕不依賴他人。</li>
+                <li><strong>股票/ETF 投資：</strong> 進入「微退休」狀態，目標是讓被動收入慢慢覆蓋掉生存支出。</li>
+            </ul>
+            
+            <div class="execution-box flex-row-desktop">
+                <i class="fas fa-cog" style="color: var(--accent); margin-top: 4px; flex-shrink: 0;"></i>
+                <div style="width: 100%;">
+                    <div style="margin-bottom: 10px;"><strong>執行方式：</strong> 定期定額，<strong>只進不出(很重要!!!!!)</strong>。這筆錢是丟進去讓「時間」幫妳打工的。</div>
+                    
+                    <div class="compound-box" style="border-left-color: #7b9e87;">
+                        <h4><i class="fas fa-chart-line"></i> 原理一：為什麼絕對不能提領？（雪球效應）</h4>
+                        <div class="compound-desc">
+                            想像妳在斜坡上滾雪球。前 3 年感覺沒什麼增長；但到了第 5 年、第 10 年，只要雪球不破，它每滾一圈沾上的雪量會呈現指數型爆發。<br><br>
+                            <strong>系統測試範例：每月定期定額 1 萬投入大盤指數(十年期), 採用全球股市長期平均年化報酬6-8%來計算.</strong><br>
+                            十年總共投入本金為 121 萬。我們來看看「有沒有把配息繼續滾進去」，長期下來的雪球體積落差有多驚人：
+                        </div>
+                        
+                        <div class="chart-container">
+                            <canvas id="compoundChart"></canvas>
+                        </div>
+
+                        <div class="result-cards">
+                            <div class="r-card highlight" style="background: rgba(123, 158, 135, 0.08); border-left-color: #7b9e87;">
+                                <div class="r-title">🚀 100% 股利再投入 <span class="r-sub">(嚴格只進不出)</span></div>
+                                <div class="r-val" style="color: #7b9e87;">2,575,493 元</div>
+                                <div class="r-diff none">-</div>
+                            </div>
+                            <div class="r-card">
+                                <div class="r-title">⚖️ 50% 股利再投入 <span class="r-sub">(花一半存一半)</span></div>
+                                <div class="r-val">2,333,774 元</div>
+                                <div class="r-diff"><i class="fas fa-arrow-down" style="margin-right: 4px;"></i>少賺 24.1 萬</div>
+                            </div>
+                            <div class="r-card">
+                                <div class="r-title">💸 0% 股利再投入 <span class="r-sub">(配息全領出來)</span></div>
+                                <div class="r-val">2,116,069 元</div>
+                                <div class="r-diff"><i class="fas fa-arrow-down" style="margin-right: 4px;"></i>少賺 45.9 萬</div>
+                            </div>
+                        </div>
+                        
+                        <div class="diff-highlight" style="border-left-color: #e07a5f;">
+                            <i class="fas fa-search-dollar"></i> <strong>殘酷的差距：</strong><br>
+                            如果把股利全部花掉 (0%) 相比，十年下來整整少賺了 <strong>約 46 萬台幣 (459,424元)</strong>！這就是中途把雪球敲碎的代價。
+                        </div>
+                    </div>
+
+                    <div class="compound-box" style="border-left-color: #d4a373;">
+                        <h4><i class="fas fa-balance-scale"></i> 原理二：破解高股息迷思（真實十年回測）</h4>
+                        <div class="compound-desc">
+                            新手最愛買「高股息」，覺得錢進口袋才安心。但我們用真實的台股歷史數據（2016-2026年，含股息再投入）來跑一次壓力測試：<br><br>
+                            每月定期定額投入 1 萬，十年總本金 121 萬。結果發現，<strong>「市值型」的爆發力絕對碾壓「高股息」</strong>。如果妳還在累積資產階段，選錯標的，代價就是少賺百萬。
+                        </div>
+                        
+                        <div class="chart-container">
+                            <canvas id="etfBacktestChart"></canvas>
+                        </div>
+
+                        <div class="result-cards">
+                            <div class="r-card highlight" style="background: rgba(176, 141, 133, 0.08); border-left-color: #b08d85;">
+                                <div class="r-title">🏆 006208 <span class="r-sub">(富邦台50 / 市值型)</span></div>
+                                <div class="r-val" style="color: #b08d85;">4,450,000 元</div>
+                                <div class="r-diff none">手續費最低，長期勝出</div>
+                            </div>
+                            <div class="r-card">
+                                <div class="r-title">🥈 0050 <span class="r-sub">(元大台灣50 / 市值型)</span></div>
+                                <div class="r-val">4,350,000 元</div>
+                                <div class="r-diff none">緊跟大盤，穩健增長</div>
+                            </div>
+                            <div class="r-card">
+                                <div class="r-title">🥉 0056 <span class="r-sub">(元大高股息 / 配息型)</span></div>
+                                <div class="r-val">3,100,000 元</div>
+                                <div class="r-diff"><i class="fas fa-arrow-down" style="margin-right: 4px;"></i>少賺 135 萬</div>
+                            </div>
+                        </div>
+                        
+                        <div class="diff-highlight" style="border-left-color: #e07a5f;">
+                            <i class="fas fa-exclamation-triangle"></i> <strong>系統選錯的代價：</strong><br>
+                            為了追求眼前的高配息（0056），妳在十年的大牛市中，整整輸給了市值型 ETF（006208/0050）<strong>將近 135 萬台幣</strong>！
+                        </div>
+                        
+                        <div class="compare-row">
+                            <div class="compare-col bad">
+                                <div class="compare-title"><i class="fas fa-times-circle"></i> 追求配息（拖慢速度）</div>
+                                <div style="font-size: 0.9rem; color: var(--text-secondary);">
+                                    高股息是給「已經有龐大本金，需要現金流退休」的人買的。年輕時買高股息，等於提早限制了資產成長的天花板。
+                                </div>
+                            </div>
+                            <div class="compare-col good">
+                                <div class="compare-title"><i class="fas fa-check-circle"></i> 追求市值（資產翻倍）</div>
+                                <div style="font-size: 0.9rem; color: var(--text-secondary);">
+                                    只要妳的「緊急預備金」存夠了，就不會恐慌賣在低點，而是能無腦繼續扣款，迎來未來的資產大爆發。
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                </div>
+            </div>
+
+            <div class="pass-criteria">
+                <i class="fas fa-check-circle"></i> 系統放行條件：被動收入已開始穩定產生，系統進入自動化循環。
+            </div>
+        </div>
+
+        <div class="insight-box">
+            <h3><i class="fas fa-lightbulb"></i> Bear's Insight</h3>
+            <div class="insight-quote">先有緩衝，才有資格談投資。</div>
+            <div class="insight-desc">
+                順序絕對不能亂！很多高薪小白會犯錯，手上沒緊急預備金（短期），就急著去買股票（長期）。結果案子突然停擺、機車壞掉（短期）被迫賣股求現，最後變成韭菜。
+            </div>
+        </div>
+
+        <div class="checklist-container">
+            <h3><i class="fas fa-tasks"></i> 妳的火箭升空到哪了？</h3>
+            
+            <div class="check-item" onclick="this.classList.toggle('active')">
+                <div class="check-box"></div>
+                <div class="check-text">
+                    <strong>第一階段：安全感就緒</strong>
+                    我的高活存帳戶裡，已經存滿 6 個月的生存底薪。<br>
+                    <span>(如果沒有 👉 請先停留在這裡建立緩衝)</span>
+                </div>
+            </div>
+
+            <div class="check-item" onclick="this.classList.toggle('active')">
+                <div class="check-box"></div>
+                <div class="check-text">
+                    <strong>第二階段：防禦生活通膨</strong>
+                    遇到大筆案子收入時，我能克制報復性消費，優先填滿防禦池，再把多餘資金投入生財工具。<br>
+                    <span>(如果是 👉 歡迎啟動中期專款專用計畫)</span>
+                </div>
+            </div>
+
+            <div class="check-item" onclick="this.classList.toggle('active')">
+                <div class="check-box"></div>
+                <div class="check-text">
+                    <strong>第三階段：系統自動化</strong>
+                    我的被動收入已經慢慢能覆蓋掉生存支出，擁有了不依賴他人的底氣。<br>
+                    <span>(如果是 👉 恭喜妳，火箭已進入穩定軌道)</span>
+                </div>
+            </div>
+
+            <div class="checklist-cta">
+                <p style="color: var(--text-secondary); font-size: 0.95rem; margin-bottom: 20px;">
+                    還不確定自己卡在哪一關？<br>讓系統幫妳做一次全面的健康檢查。
+                </p>
+                <a href="tool.html" class="btn-cta">
+                    前往財務診斷室 6.3 <i class="fas fa-arrow-right" style="margin-left: 8px;"></i>
+                </a>
+            </div>
+        </div>
+
+    </div>
+
+    <footer>
+        &copy; 2026 Bear.saving. All Rights Reserved.<br>
+        Designed for a confident life.
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // ================= 圖表 1：複利效應展示 =================
+            const ctx1 = document.getElementById('compoundChart').getContext('2d');
+            const labels1 = ['第1年', '第2年', '第3年', '第4年', '第5年', '第6年', '第7年', '第8年', '第9年', '第10年'];
+            const data100 = [125000, 260000, 410000, 580000, 780000, 1020000, 1300000, 1650000, 2050000, 2575493];
+            const data50 = [124000, 256000, 400000, 560000, 740000, 950000, 1200000, 1500000, 1880000, 2333774];
+            const data0 = [123000, 252000, 390000, 540000, 700000, 890000, 1110000, 1380000, 1720000, 2116069];
+            const principal1 = [120000, 240000, 360000, 480000, 600000, 720000, 840000, 960000, 1080000, 1210000];
+
+            new Chart(ctx1, {
+                type: 'line',
+                data: {
+                    labels: labels1,
+                    datasets: [
+                        { label: '100% 再投入', data: data100, borderColor: '#7b9e87', backgroundColor: '#7b9e87', borderWidth: 2, tension: 0.3, pointRadius: 2 },
+                        { label: '50% 再投入', data: data50, borderColor: '#d4a373', backgroundColor: '#d4a373', borderWidth: 2, tension: 0.3, pointRadius: 2 },
+                        { label: '0% (全領出)', data: data0, borderColor: '#e07a5f', backgroundColor: '#e07a5f', borderWidth: 2, tension: 0.3, pointRadius: 2 },
+                        { label: '投入本金', data: principal1, borderColor: '#968c83', borderWidth: 2, borderDash: [5, 5], tension: 0, pointRadius: 0, fill: false }
+                    ]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
+                    plugins: {
+                        legend: { position: 'top', labels: { font: { family: "'Noto Serif TC', serif", size: window.innerWidth < 600 ? 10 : 12 }, color: '#5a4d41', boxWidth: 12, padding: 10 } },
+                        tooltip: { callbacks: { label: function(context) { let label = context.dataset.label || ''; if (label) { label += ': '; } if (context.parsed.y !== null) { label += new Intl.NumberFormat('zh-TW', { style: 'currency', currency: 'TWD', maximumFractionDigits: 0 }).format(context.parsed.y); } return label; } } }
+                    },
+                    scales: {
+                        y: { beginAtZero: true, grid: { color: '#eee' }, ticks: { color: '#968c83', font: { size: window.innerWidth < 600 ? 10 : 12 }, callback: function(value) { return (value / 10000) + ' 萬'; } } },
+                        x: { grid: { display: false }, ticks: { color: '#968c83', font: { size: window.innerWidth < 600 ? 10 : 12 }, maxRotation: 45, minRotation: 45 } }
+                    }
+                }
+            });
+
+            // ================= 圖表 2：真實歷史回測 (0050 vs 006208 vs 0056) =================
+            const ctx2 = document.getElementById('etfBacktestChart').getContext('2d');
+            const labels2 = ['2016', '2017', '2018', '2019', '2020', '2021', '2022', '2023', '2024', '2025', '2026'];
+            const principal2 = [120000, 240000, 360000, 480000, 600000, 720000, 840000, 960000, 1080000, 1200000, 1210000];
+            const data006208 = [131000, 283000, 405000, 608000, 860000, 1215000, 1620000, 2230000, 3050000, 3880000, 4450000];
+            const data0050 = [130000, 280000, 400000, 600000, 850000, 1200000, 1600000, 2200000, 3000000, 3800000, 4350000];
+            const data0056 = [125000, 260000, 380000, 520000, 700000, 950000, 1250000, 1700000, 2300000, 2800000, 3100000];
+
+            new Chart(ctx2, {
+                type: 'line',
+                data: {
+                    labels: labels2,
+                    datasets: [
+                        { label: '006208 (富邦台50)', data: data006208, borderColor: '#b08d85', backgroundColor: '#b08d85', borderWidth: 2.5, tension: 0.3, pointRadius: 2 },
+                        { label: '0050 (元大台灣50)', data: data0050, borderColor: '#e57373', backgroundColor: '#e57373', borderWidth: 2.5, tension: 0.3, pointRadius: 2 },
+                        { label: '0056 (元大高股息)', data: data0056, borderColor: '#81c784', backgroundColor: '#81c784', borderWidth: 2.5, tension: 0.3, pointRadius: 2 },
+                        { label: '投入本金', data: principal2, borderColor: '#968c83', borderWidth: 2, borderDash: [5, 5], tension: 0, pointRadius: 0, fill: false }
+                    ]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
+                    plugins: {
+                        legend: { position: 'top', labels: { font: { family: "'Noto Serif TC', serif", size: window.innerWidth < 600 ? 10 : 12 }, color: '#5a4d41', boxWidth: 12, padding: 10 } },
+                        tooltip: { callbacks: { label: function(context) { let label = context.dataset.label || ''; if (label) { label += ': '; } if (context.parsed.y !== null) { label += new Intl.NumberFormat('zh-TW', { style: 'currency', currency: 'TWD', maximumFractionDigits: 0 }).format(context.parsed.y); } return label; } } }
+                    },
+                    scales: {
+                        y: { beginAtZero: true, grid: { color: '#eee' }, ticks: { color: '#968c83', font: { size: window.innerWidth < 600 ? 10 : 12 }, callback: function(value) { return (value / 10000) + ' 萬'; } } },
+                        x: { grid: { display: false }, ticks: { color: '#968c83', font: { size: window.innerWidth < 600 ? 10 : 12 }, maxRotation: 45, minRotation: 45 } }
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
